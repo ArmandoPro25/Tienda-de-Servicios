@@ -1,0 +1,101 @@
+@if (cargando()) { <mat-progress-bar class="carga" mode="indeterminate" /> }
+
+<mat-toolbar class="barra">
+  <button mat-icon-button class="atras" type="button" (click)="volver()" aria-label="Volver al catálogo">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="titulo">Mis compras</span>
+</mat-toolbar>
+
+<main class="pagina">
+  <header class="encabezado">
+    <div>
+      <h1>Historial de compras</h1>
+      <p>Solo se muestran las compras confirmadas por el proveedor.</p>
+    </div>
+    @if (!cargando() && total() > 0) {
+      <span class="contador"><strong>{{ total() }}</strong> {{ total() === 1 ? 'compra' : 'compras' }}</span>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="alerta" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  @if (cargando() && compras().length === 0) {
+    <div class="lista" aria-hidden="true">
+      @for (s of [1, 2, 3, 4]; track s) {
+        <div class="esqueleto">
+          <span class="esq-avatar"></span>
+          <span class="esq-lineas"><i></i><i></i></span>
+          <i class="esq-monto"></i>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!cargando() && !error() && compras().length === 0) {
+    <div class="vacio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" /><path d="M9 8h6M9 12h4" /></svg>
+      <h3>Aún no tienes compras confirmadas</h3>
+      <p>Aquí aparecen solo las compras que el proveedor confirmó como exitosas.</p>
+      <button mat-flat-button class="btn-primario" type="button" (click)="volver()">Explorar catálogo</button>
+    </div>
+  }
+
+  <mat-accordion class="lista" displayMode="flat">
+    @for (c of compras(); track c.transaccionId; let i = $index) {
+      <mat-expansion-panel class="compra" (opened)="abrir(c)">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="cab-izq">
+            <span class="avatar" [class]="'tono-' + (i % 6)">{{ c.servicio.charAt(0) }}</span>
+            <span class="cab-textos">
+              <span class="cab-servicio">{{ c.servicio }}</span>
+              <span class="cab-producto">{{ c.producto }}</span>
+              <span class="cab-fecha">{{ c.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </span>
+          </mat-panel-title>
+          <mat-panel-description class="resumen-panel">
+            <strong class="cab-monto">{{ c.monto | currency: 'MXN' }}</strong>
+            <span class="etiqueta-ok"><i></i>Confirmada</span>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        @if (detalles()[c.transaccionId]; as d) {
+          <div class="detalle-caja">
+            <dl class="detalle">
+              <dt>Referencia de la operación</dt><dd>{{ d.transaccionId }}</dd>
+              <dt>Fecha y hora</dt><dd>{{ d.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</dd>
+              <dt>Servicio</dt><dd>{{ d.servicio }}</dd>
+              <dt>Producto</dt><dd>{{ d.producto }}</dd>
+              @if (d.telefono) { <dt>Teléfono</dt><dd>{{ d.telefono }}</dd> }
+              @if (d.referencia) { <dt>Referencia de pago</dt><dd>{{ d.referencia }}</dd> }
+              <dt>Cuenta</dt><dd>{{ d.numeroCuenta }}</dd>
+              <dt>Monto</dt><dd class="monto-detalle">{{ d.monto | currency: 'MXN' }}</dd>
+              @if (d.numAutorizacion) { <dt>Autorización</dt><dd>{{ d.numAutorizacion }}</dd> }
+              @if (d.idTransaccionProveedor) { <dt>ID del proveedor</dt><dd>{{ d.idTransaccionProveedor }}</dd> }
+            </dl>
+          </div>
+        } @else if (errorDetalle()[c.transaccionId]) {
+          <p class="error">{{ errorDetalle()[c.transaccionId] }}</p>
+        } @else {
+          <div class="detalle-caja carga-detalle" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </div>
+        }
+      </mat-expansion-panel>
+    }
+  </mat-accordion>
+
+  <mat-paginator
+    class="paginador"
+    [length]="total()"
+    [pageIndex]="pagina()"
+    [pageSize]="tamano()"
+    [pageSizeOptions]="[10, 20, 50]"
+    (page)="cambiarPagina($event)"
+    aria-label="Páginas del historial" />
+</main>

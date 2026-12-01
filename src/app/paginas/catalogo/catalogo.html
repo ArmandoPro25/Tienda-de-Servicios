@@ -1,0 +1,140 @@
+@if (cargando()) { <mat-progress-bar class="carga" mode="indeterminate" /> }
+
+<mat-toolbar class="barra">
+  <div class="marca">
+    <span class="marca-icono">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+    </span>
+    <span class="titulo">Tienda de servicios</span>
+  </div>
+  <span class="espacio"></span>
+  <nav class="nav" aria-label="Menú principal">
+    <button mat-button class="nav-btn" type="button" (click)="perfil()" aria-label="Mi perfil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+      <span class="etiqueta">Perfil</span>
+    </button>
+    <button mat-button class="nav-btn" type="button" (click)="historial()" aria-label="Mis compras">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" /><path d="M9 8h6M9 12h6" /></svg>
+      <span class="etiqueta">Mis compras</span>
+    </button>
+    <button mat-button class="nav-btn" type="button" (click)="password()" aria-label="Contraseña">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8m-3 3 3 3" /></svg>
+      <span class="etiqueta">Contraseña</span>
+    </button>
+    <button mat-button class="nav-btn salir" type="button" (click)="salir()" aria-label="Cerrar sesión">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="m10 17-5-5 5-5M5 12h11" /></svg>
+      <span class="etiqueta">Cerrar sesión</span>
+    </button>
+  </nav>
+</mat-toolbar>
+
+<header class="hero">
+  <div class="hero-contenido">
+    <h1>Catálogo de servicios</h1>
+    <p>Encuentra tu servicio y págalo en unos clics.</p>
+  </div>
+</header>
+
+<main class="pagina">
+  <section class="filtros">
+    <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+      <mat-label>Buscar servicio o producto</mat-label>
+      <svg matPrefix class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      <input matInput [formControl]="busqueda" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+      <mat-label>Categoría</mat-label>
+      <svg matPrefix class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
+      <mat-select [formControl]="categoria">
+        <mat-option [value]="0">Todas</mat-option>
+        @for (c of categorias(); track c.idCategoria) {
+          <mat-option [value]="c.idCategoria">{{ c.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </section>
+
+  @if (error()) {
+    <div class="alerta" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  @if (!cargando() && !error() && productos().length > 0) {
+    <p class="conteo">Mostrando {{ productos().length }} de {{ total() }} productos</p>
+  }
+
+  @if (!cargando() && !error() && productos().length === 0) {
+    <div class="vacio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4M8.5 11h5" /></svg>
+      <h3>Sin resultados</h3>
+      <p>No se encontraron productos con ese filtro.</p>
+    </div>
+  }
+
+  <section class="rejilla">
+    @if (cargando() && productos().length === 0) {
+      @for (s of [1, 2, 3, 4, 5, 6]; track s) {
+        <div class="esqueleto" aria-hidden="true">
+          <div class="esq-cab"><span class="esq-avatar"></span><span class="esq-lineas"><i></i><i></i></span></div>
+          <i class="esq-chip"></i>
+          <i class="esq-texto"></i>
+          <i class="esq-texto corto"></i>
+          <i class="esq-pie"></i>
+        </div>
+      }
+    }
+
+    @for (p of productos(); track p.id; let i = $index) {
+      <mat-card class="producto" [class.agotado]="!p.disponible">
+        <div class="producto-cab">
+          <div class="avatar" [class]="'tono-' + (i % 6)">{{ p.servicio.charAt(0) }}</div>
+          <div class="producto-titulos">
+            <h3 class="servicio">{{ p.servicio }}</h3>
+            <p class="nombre">{{ p.producto }}</p>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">{{ p.categoria }}</span>
+          @if (p.disponible) {
+            <span class="estado ok"><i></i>Disponible</span>
+          } @else {
+            <span class="estado no"><i></i>No disponible</span>
+          }
+        </div>
+
+        @if (p.descripcion) { <p class="descripcion">{{ p.descripcion }}</p> }
+
+        <div class="producto-pie">
+          <div class="precio-bloque">
+            @if (p.requiereReferencia) {
+              <span class="precio-etiqueta">Importe</span>
+              <span class="precio libre">Monto libre</span>
+            } @else {
+              <span class="precio-etiqueta">Precio</span>
+              <span class="precio">{{ p.precio | currency: 'MXN' }}</span>
+            }
+          </div>
+          @if (p.disponible) {
+            <button mat-flat-button class="btn-comprar" type="button" (click)="comprar(p)">
+              Comprar
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          }
+        </div>
+      </mat-card>
+    }
+  </section>
+
+  <mat-paginator
+    class="paginador"
+    [length]="total()"
+    [pageIndex]="pagina()"
+    [pageSize]="tamano()"
+    [pageSizeOptions]="[12, 24, 48]"
+    (page)="cambiarPagina($event)"
+    aria-label="Páginas del catálogo" />
+</main>

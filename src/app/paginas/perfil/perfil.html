@@ -1,0 +1,135 @@
+@if (cargando()) { <mat-progress-bar class="carga" mode="indeterminate" /> }
+
+<mat-toolbar class="barra">
+  <button mat-icon-button class="atras" type="button" (click)="volver()" aria-label="Volver al catálogo">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="titulo">Mi perfil</span>
+</mat-toolbar>
+
+@if (perfil(); as p) {
+  <header class="hero">
+    <div class="hero-contenido">
+      <div class="avatar" aria-hidden="true">{{ iniciales() }}</div>
+      <div class="hero-textos">
+        <h1>{{ nombreCompleto() }}</h1>
+        <p class="correo">{{ p.correo }}</p>
+        <div class="etiquetas">
+          @if (p.activo) { <span class="etiqueta ok"><i></i>Cuenta activa</span> }
+          <span class="etiqueta">Cliente desde {{ p.fechaCreacion | date: 'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="rejilla">
+      <section class="seccion">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+          Datos personales
+        </h2>
+        <dl>
+          <dt>Nombre completo</dt><dd>{{ nombreCompleto() }}</dd>
+          <dt>Fecha de nacimiento</dt><dd>{{ p.fechaNacimiento | date: 'dd/MM/yyyy' }}</dd>
+          <dt>Sexo</dt><dd>{{ sexo(p.sexo) }}</dd>
+          <dt>Nacionalidad</dt><dd>{{ p.nacionalidad }}</dd>
+          <dt>Estado civil</dt><dd>{{ p.estadoCivil }}</dd>
+          <dt>CURP</dt><dd class="mono">{{ p.curp }}</dd>
+          <dt>RFC</dt><dd class="mono">{{ p.rfc }}</dd>
+        </dl>
+      </section>
+
+      <section class="seccion">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
+          Contacto
+        </h2>
+        <dl>
+          <dt>Correo</dt><dd>{{ p.correo }}</dd>
+          <dt>Teléfono móvil</dt><dd>{{ p.telefonoMovil }}</dd>
+          <dt>Teléfono alternativo</dt><dd>{{ p.telefonoAlternativo || '—' }}</dd>
+        </dl>
+
+        <h2 class="subseccion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" /></svg>
+          Trabajo
+        </h2>
+        <dl>
+          <dt>Ocupación</dt><dd>{{ p.ocupacion }}</dd>
+          <dt>Empresa</dt><dd>{{ p.empresa }}</dd>
+          <dt>Ingreso mensual</dt><dd>{{ p.ingresoMensual | currency: 'MXN' }}</dd>
+        </dl>
+      </section>
+
+      <section class="seccion ancha">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
+          Domicilio
+        </h2>
+        <dl class="doble">
+          <dt>Calle</dt><dd>{{ p.domicilio.calle }}</dd>
+          <dt>Número exterior</dt><dd>{{ p.domicilio.numeroExterior }}</dd>
+          <dt>Número interior</dt><dd>{{ p.domicilio.numeroInterior || '—' }}</dd>
+          <dt>Colonia</dt><dd>{{ p.domicilio.colonia }}</dd>
+          <dt>Municipio</dt><dd>{{ p.domicilio.municipio }}</dd>
+          <dt>Estado</dt><dd>{{ p.domicilio.estado }}</dd>
+          <dt>Código postal</dt><dd>{{ p.domicilio.codigoPostal }}</dd>
+          <dt>País</dt><dd>{{ p.domicilio.pais }}</dd>
+        </dl>
+      </section>
+
+      <section class="seccion ancha">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /></svg>
+          Mis cuentas
+        </h2>
+        <div class="cuentas">
+          @for (c of p.cuentas; track c.numeroCuenta) {
+            <article class="cuenta" [class.inactiva]="c.estatus !== 'ACTIVA'">
+              <div class="cuenta-fila">
+                <span class="chip-tarjeta" aria-hidden="true"></span>
+                <span class="cuenta-estatus">{{ c.estatus }}</span>
+              </div>
+              <p class="cuenta-numero">{{ numeroAgrupado(c.numeroCuenta) }}</p>
+              <div class="cuenta-pie">
+                <span class="cuenta-etiqueta">Saldo disponible</span>
+                <strong class="cuenta-saldo">{{ c.saldo | currency: 'MXN' }}</strong>
+              </div>
+            </article>
+          } @empty {
+            <p class="vacio">No tienes cuentas registradas.</p>
+          }
+        </div>
+      </section>
+
+      <section class="seccion ancha">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+          Seguridad y accesos
+        </h2>
+        <div class="acciones">
+          <button mat-flat-button class="btn-primario" type="button" (click)="cambiarPassword()">Cambiar contraseña</button>
+          <button mat-button class="btn-texto" type="button" (click)="historial()">Ver mis compras</button>
+        </div>
+      </section>
+    </div>
+  </main>
+} @else {
+  <main class="pagina estado">
+    @if (error()) {
+      <div class="alerta" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+        <div>
+          <p>{{ error() }}</p>
+          <button mat-flat-button class="btn-primario" type="button" (click)="cargar()">Reintentar</button>
+        </div>
+      </div>
+    } @else {
+      <div class="esqueleto" aria-hidden="true">
+        <span class="esq-avatar"></span>
+        <span class="esq-lineas"><i></i><i></i><i></i></span>
+      </div>
+    }
+  </main>
+}

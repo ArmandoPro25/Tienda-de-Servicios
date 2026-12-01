@@ -1,0 +1,181 @@
+@if (cargando()) { <mat-progress-bar class="carga" mode="indeterminate" /> }
+
+<mat-toolbar class="barra">
+  <button mat-icon-button class="atras" type="button" (click)="irCatalogo()" aria-label="Volver al catálogo">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="titulo">Comprar</span>
+</mat-toolbar>
+
+@if (producto) {
+  <main class="pagina">
+    <ol class="etapas" aria-label="Progreso de la compra">
+      <li class="etapa" [class.activa]="fase() === 'formulario'" [class.hecha]="fase() !== 'formulario'">
+        <span class="num">1</span><span class="etapa-texto">Datos</span>
+      </li>
+      <li class="union" aria-hidden="true"></li>
+      <li class="etapa" [class.activa]="fase() === 'confirmar'" [class.hecha]="fase() === 'resultado'">
+        <span class="num">2</span><span class="etapa-texto">Confirmar</span>
+      </li>
+      <li class="union" aria-hidden="true"></li>
+      <li class="etapa" [class.activa]="fase() === 'resultado'">
+        <span class="num">3</span><span class="etapa-texto">Resultado</span>
+      </li>
+    </ol>
+
+    <div class="layout">
+      <!-- Resumen del producto -->
+      <aside class="tarjeta-producto">
+        <div class="rp-cab">
+          <div class="avatar" [class]="'tono-' + (producto.servicio.charCodeAt(0) % 6)">{{ producto.servicio.charAt(0) }}</div>
+          <div class="rp-titulos">
+            <h2>{{ producto.servicio }}</h2>
+            <p>{{ producto.producto }}</p>
+          </div>
+        </div>
+        @if (fase() !== 'resultado' && producto.descripcion) {
+          <p class="descripcion-producto">{{ producto.descripcion }}</p>
+        }
+        <div class="rp-precio">
+          @if (producto.requiereReferencia) {
+            <span class="rp-etiqueta">Importe</span>
+            <strong>Monto libre</strong>
+          } @else {
+            <span class="rp-etiqueta">Precio</span>
+            <strong>{{ producto.precio | currency: 'MXN' }}</strong>
+          }
+        </div>
+      </aside>
+
+      <!-- Flujo de compra -->
+      <mat-card class="panel">
+        <mat-card-content class="panel-contenido">
+          @switch (fase()) {
+            @case ('formulario') {
+              <h3 class="panel-titulo">Datos de la compra</h3>
+              <form [formGroup]="form" (ngSubmit)="revisar()">
+                <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+                  <mat-label>Cuenta de pago</mat-label>
+                  <svg matPrefix class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /></svg>
+                  <mat-select formControlName="numeroCuenta">
+                    @for (c of cuentas(); track c.numeroCuenta) {
+                      <mat-option [value]="c.numeroCuenta">
+                        {{ c.numeroCuenta }} · {{ c.saldo | currency: 'MXN' }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                @if (errorCuentas()) { <p class="error">{{ errorCuentas() }}</p> }
+
+                @if (producto.requiereReferencia) {
+                  <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+                    <mat-label>Referencia</mat-label>
+                    <svg matPrefix class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" /></svg>
+                    <input matInput formControlName="referencia" />
+                    @if (form.controls.referencia.touched && form.controls.referencia.invalid) {
+                      <mat-error>La referencia es obligatoria</mat-error>
+                    }
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+                    <mat-label>Monto a pagar (MXN)</mat-label>
+                    <svg matPrefix class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8m0 8v1.5" /></svg>
+                    <input matInput type="number" step="0.01" min="0.01" formControlName="monto" />
+                    @if (form.controls.monto.touched && form.controls.monto.invalid) {
+                      <mat-error>Escribe un monto mayor a cero</mat-error>
+                    }
+                  </mat-form-field>
+                } @else {
+                  <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+                    <mat-label>Teléfono (10 dígitos)</mat-label>
+                    <svg matPrefix class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
+                    <input matInput inputmode="numeric" maxlength="10" formControlName="telefono" />
+                    @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+                      <mat-error>Escribe 10 dígitos</mat-error>
+                    }
+                  </mat-form-field>
+                  <p class="importe">Importe <strong>{{ monto() | currency: 'MXN' }}</strong></p>
+                }
+
+                @if (saldoInsuficiente()) {
+                  <p class="error" role="alert">Saldo insuficiente en la cuenta elegida.</p>
+                }
+
+                <button mat-flat-button class="btn-primario" type="submit" [disabled]="cuentas().length === 0">Revisar compra</button>
+              </form>
+            }
+
+            @case ('confirmar') {
+              <h3 class="panel-titulo">Confirma tu compra</h3>
+              <p class="nota">Revisa que los datos sean correctos antes de pagar.</p>
+              <dl class="resumen">
+                <dt>Servicio</dt><dd>{{ producto.servicio }} · {{ producto.producto }}</dd>
+                <dt>Cuenta</dt><dd>{{ form.controls.numeroCuenta.value }}</dd>
+                @if (producto.requiereReferencia) {
+                  <dt>Referencia</dt><dd>{{ form.controls.referencia.value }}</dd>
+                } @else {
+                  <dt>Teléfono</dt><dd>{{ form.controls.telefono.value }}</dd>
+                }
+                <dt>Total a pagar</dt><dd class="total">{{ monto() | currency: 'MXN' }}</dd>
+              </dl>
+              <div class="acciones">
+                <button mat-button class="btn-texto" type="button" (click)="editar()" [disabled]="cargando()">Editar</button>
+                <button mat-flat-button class="btn-primario" type="button" (click)="pagar()" [disabled]="cargando()">
+                  Confirmar y pagar
+                </button>
+              </div>
+            }
+
+            @case ('resultado') {
+              @if (resultado(); as r) {
+                <div class="resultado" [class]="r.tipo" role="status">
+                  <span class="res-icono">
+                    <mat-icon>
+                      @switch (r.tipo) {
+                        @case ('exito') { check_circle }
+                        @case ('rechazada') { cancel }
+                        @case ('pendiente') { schedule }
+                        @default { wifi_off }
+                      }
+                    </mat-icon>
+                  </span>
+                  <h3>{{ r.titulo }}</h3>
+                  <p>{{ r.detalle }}</p>
+                </div>
+
+                @if (r.venta) {
+                  <div class="recibo">
+                    <dl class="resumen">
+                      <dt>Referencia de la operación</dt><dd>{{ r.venta.transaccionId }}</dd>
+                      @if (r.venta.numAutorizacion) {
+                        <dt>Autorización</dt><dd>{{ r.venta.numAutorizacion }}</dd>
+                      }
+                      <dt>Monto</dt><dd>{{ r.venta.monto | currency: 'MXN' }}</dd>
+                      <dt>Fecha y hora</dt><dd>{{ r.venta.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</dd>
+                    </dl>
+                  </div>
+                }
+
+                <div class="acciones acciones-col">
+                  @switch (r.tipo) {
+                    @case ('error') {
+                      <button mat-flat-button class="btn-primario" type="button" (click)="reintentar()">Reintentar</button>
+                      <button mat-button class="btn-texto" type="button" (click)="irHistorial()">Mis compras</button>
+                    }
+                    @case ('rechazada') {
+                      <button mat-flat-button class="btn-primario" type="button" (click)="intentarDeNuevo()">Intentar de nuevo</button>
+                      <button mat-button class="btn-texto" type="button" (click)="irCatalogo()">Catálogo</button>
+                    }
+                    @default {
+                      <button mat-flat-button class="btn-primario" type="button" (click)="irHistorial()">Mis compras</button>
+                      <button mat-button class="btn-texto" type="button" (click)="irCatalogo()">Seguir comprando</button>
+                    }
+                  }
+                </div>
+              }
+            }
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </main>
+}

@@ -1,0 +1,205 @@
+:host { display: block; }
+
+.pagina {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: #fff;
+}
+
+/* ---------- Panel de marca ---------- */
+.marca {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 64px;
+  color: #fff;
+  background: linear-gradient(145deg, #1e1b4b 0%, #312e81 48%, #4f46e5 100%);
+}
+.marca::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+.orbe { position: absolute; border-radius: 50%; filter: blur(70px); }
+.orbe-1 { width: 380px; height: 380px; right: -120px; bottom: -120px; background: #14b8a6; opacity: 0.55; animation: flotar 14s ease-in-out infinite; }
+.orbe-2 { width: 300px; height: 300px; left: -100px; top: -80px; background: #a78bfa; opacity: 0.45; animation: flotar 18s ease-in-out infinite reverse; }
+.marca-contenido { position: relative; z-index: 1; max-width: 460px; }
+
+.logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+.logo-icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+.logo-icono svg { width: 22px; height: 22px; }
+.logo-texto { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+
+h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.resalte {
+  background: linear-gradient(90deg, #5eead4, #a5b4fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lema { margin: 0 0 32px; font-size: 1.05rem; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }
+.beneficios { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.beneficios li { display: flex; align-items: center; gap: 12px; font-size: 0.95rem; color: rgba(255, 255, 255, 0.92); }
+.beneficios svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 50%;
+  background: rgba(94, 234, 212, 0.2);
+  color: #5eead4;
+}
+
+/* ---------- Panel del formulario ---------- */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: radial-gradient(900px 400px at 100% 0%, #eef2ff 0%, transparent 60%), #fff;
+}
+
+.tarjeta {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  --mat-card-elevated-container-color: transparent;
+  --mat-card-elevated-container-shape: 0;
+  animation: entrar 0.5s ease both;
+}
+
+.barra { position: absolute; top: -16px; left: 0; right: 0; border-radius: 99px; overflow: hidden; }
+
+.logo-movil { display: none; }
+
+.cabecera { margin-bottom: 28px; }
+.pasos { display: flex; gap: 6px; margin-bottom: 20px; }
+.paso { height: 4px; width: 32px; border-radius: 99px; background: #e2e8f0; transition: background 0.3s ease; }
+.paso.activo { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+h2 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; }
+.subtitulo { margin: 0; color: #64748b; font-size: 0.95rem; }
+
+.contenido { padding: 0; }
+.texto { margin: 0 0 20px; color: #475569; line-height: 1.55; font-size: 0.95rem; }
+
+form { display: flex; flex-direction: column; gap: 16px; }
+
+.campo {
+  width: 100%;
+  --mat-form-field-outlined-container-shape: 14px;
+  --mdc-outlined-text-field-container-shape: 14px;
+}
+.icono { width: 20px; height: 20px; margin-inline: 14px 6px; color: #94a3b8; }
+.codigo { font-size: 1.5rem; font-weight: 600; letter-spacing: 0.5em; text-align: center; }
+
+/* ---------- Botones ---------- */
+.btn-primario {
+  width: 100%;
+  height: 52px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.btn-primario:not(:disabled) {
+  background: linear-gradient(135deg, #4f46e5, #6366f1 55%, #7c3aed);
+  color: #fff;
+  box-shadow: 0 12px 24px -12px rgba(79, 70, 229, 0.75);
+}
+.btn-primario:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 16px 28px -12px rgba(79, 70, 229, 0.85); }
+.btn-primario:not(:disabled):active { transform: translateY(0); }
+
+.btn-texto { width: 100%; height: 44px; border-radius: 12px; color: #475569; }
+
+.alterno { margin: 4px 0 0; text-align: center; font-size: 0.92rem; color: #64748b; }
+.enlace { color: #4f46e5; font-weight: 600; text-decoration: none; }
+.enlace:hover { text-decoration: underline; }
+
+/* ---------- QR y clave manual ---------- */
+.qr-marco {
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 18px 36px -20px rgba(49, 46, 129, 0.45);
+}
+.qr { display: block; width: 200px; height: 200px; }
+.secreto { margin: 0 0 20px; text-align: center; font-size: 0.82rem; color: #64748b; }
+.secreto code {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+/* ---------- Alertas ---------- */
+.alerta { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 14px 16px; border-radius: 14px; font-size: 0.9rem; line-height: 1.45; }
+.alerta p { margin: 0; }
+.alerta svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+.alerta-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.alerta-aviso { background: #fffbeb; color: #78350f; border: 1px solid #fde68a; }
+.btn-aviso { margin-top: 12px; border-radius: 12px; height: 40px; }
+.btn-aviso:not(:disabled) { background: #d97706; color: #fff; }
+
+/* ---------- Animaciones ---------- */
+@keyframes entrar { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flotar { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-24px, 18px); } }
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta, .orbe { animation: none; }
+  .btn-primario { transition: none; }
+}
+
+/* ---------- Celular y pantallas angostas ---------- */
+@media (max-width: 900px) {
+  .pagina { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .marca { padding: 36px 24px 64px; }
+  .marca .logo { margin-bottom: 20px; }
+  .lema, .beneficios { display: none; }
+  h1 { font-size: 1.7rem; margin: 0; }
+  .panel {
+    position: relative;
+    z-index: 2;
+    align-items: flex-start;
+    margin-top: -28px;
+    padding: 32px 20px 40px;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -18px 40px -24px rgba(30, 27, 75, 0.45);
+  }
+  .barra { top: -12px; }
+}
+@media (max-width: 380px) {
+  h2 { font-size: 1.5rem; }
+  .qr { width: 170px; height: 170px; }
+}

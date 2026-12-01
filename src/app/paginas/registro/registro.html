@@ -1,0 +1,139 @@
+<main class="pagina">
+  <!-- Panel de marca -->
+  <section class="marca" aria-hidden="true">
+    <span class="orbe orbe-1"></span>
+    <span class="orbe orbe-2"></span>
+    <div class="marca-contenido">
+      <div class="logo">
+        <span class="logo-icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+        </span>
+        <span class="logo-texto">Tienda de servicios</span>
+      </div>
+      <h1>Crea tu cuenta <span class="resalte">en minutos.</span></h1>
+      <p class="lema">Un registro sencillo en tres pasos para empezar a pagar tus servicios de forma segura.</p>
+      <ol class="guia">
+        <li><span class="guia-num">1</span><div><strong>Datos personales</strong><span>Quién eres</span></div></li>
+        <li><span class="guia-num">2</span><div><strong>Contacto y domicilio</strong><span>Cómo ubicarte</span></div></li>
+        <li><span class="guia-num">3</span><div><strong>Trabajo y acceso</strong><span>Tu contraseña protegida</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Panel del formulario -->
+  <section class="panel">
+    <mat-card class="tarjeta">
+      @if (cargando()) { <mat-progress-bar class="barra" mode="indeterminate" /> }
+
+      <div class="logo logo-movil" aria-hidden="true">
+        <span class="logo-icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+        </span>
+        <span class="logo-texto">Tienda de servicios</span>
+      </div>
+
+      @if (!creado()) {
+        <header class="cabecera">
+          <h2>Crear cuenta</h2>
+          <p class="subtitulo">Completa tus datos para registrarte</p>
+        </header>
+      }
+
+      <mat-card-content class="contenido">
+        @if (creado()) {
+          <div class="exito" role="status">
+            <span class="exito-icono"><mat-icon>check_circle</mat-icon></span>
+            <h3>¡Cuenta creada!</h3>
+            <p>Ya puedes iniciar sesión con tu correo y contraseña. La primera vez configurarás tu autenticador (2FA).</p>
+            <button mat-flat-button class="btn-primario" type="button" (click)="irLogin()">Ir a iniciar sesión</button>
+          </div>
+        } @else {
+          <mat-stepper class="stepper" #stepper [linear]="true" labelPosition="bottom">
+            <mat-step label="Personal" [stepControl]="form.controls.personal">
+              <h4 class="seccion">Datos personales</h4>
+              <div class="campos">
+                @for (c of personal; track c.nombre) {
+                  <ng-container *ngTemplateOutlet="campo; context: { grupo: form.controls.personal, c: c }" />
+                }
+              </div>
+              <div class="acciones">
+                <a mat-button class="btn-texto" routerLink="/login">Ya tengo cuenta</a>
+                <button mat-flat-button class="btn-primario" type="button" (click)="siguiente(form.controls.personal, stepper)">Siguiente</button>
+              </div>
+            </mat-step>
+
+            <mat-step label="Contacto" [stepControl]="form.controls.paso2">
+              <h4 class="seccion">Contacto</h4>
+              <div class="campos">
+                @for (c of contacto; track c.nombre) {
+                  <ng-container *ngTemplateOutlet="campo; context: { grupo: form.controls.paso2.controls.contacto, c: c }" />
+                }
+              </div>
+              <h4 class="seccion">Domicilio</h4>
+              <div class="campos">
+                @for (c of domicilio; track c.nombre) {
+                  <ng-container *ngTemplateOutlet="campo; context: { grupo: form.controls.paso2.controls.domicilio, c: c }" />
+                }
+              </div>
+              <div class="acciones">
+                <button mat-button class="btn-texto" type="button" matStepperPrevious>Atrás</button>
+                <button mat-flat-button class="btn-primario" type="button" (click)="siguiente(form.controls.paso2, stepper)">Siguiente</button>
+              </div>
+            </mat-step>
+
+            <mat-step label="Acceso">
+              <h4 class="seccion">Trabajo</h4>
+              <div class="campos">
+                @for (c of laboral; track c.nombre) {
+                  <ng-container *ngTemplateOutlet="campo; context: { grupo: form.controls.laboral, c: c }" />
+                }
+              </div>
+              <h4 class="seccion">Contraseña</h4>
+              <div class="campos">
+                @for (c of acceso; track c.nombre) {
+                  <ng-container *ngTemplateOutlet="campo; context: { grupo: form.controls.acceso, c: c }" />
+                }
+              </div>
+
+              @if (error()) {
+                <div class="alerta" role="alert">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+                  <div>
+                    <p>{{ error() }}</p>
+                    @for (d of detalles(); track d) { <p class="detalle">· {{ d }}</p> }
+                  </div>
+                </div>
+              }
+
+              <div class="acciones">
+                <button mat-button class="btn-texto" type="button" matStepperPrevious>Atrás</button>
+                <button mat-flat-button class="btn-primario" type="button" (click)="enviar()" [disabled]="cargando()">Crear cuenta</button>
+              </div>
+            </mat-step>
+          </mat-stepper>
+        }
+      </mat-card-content>
+    </mat-card>
+  </section>
+</main>
+
+<ng-template #campo let-grupo="grupo" let-c="c">
+  <mat-form-field appearance="outline" class="campo">
+    <mat-label>{{ c.etiqueta }}</mat-label>
+    @if (c.opciones) {
+      <mat-select [formControl]="ctl(grupo, c)">
+        @for (o of c.opciones; track o) { <mat-option [value]="o">{{ o }}</mat-option> }
+      </mat-select>
+    } @else {
+      <input matInput [type]="c.tipo ?? 'text'" [formControl]="ctl(grupo, c)"
+        [attr.autocomplete]="c.autocomplete" [attr.inputmode]="c.inputmode"
+        [attr.maxlength]="c.longMax" [attr.min]="c.atributoMin" [attr.max]="c.atributoMax"
+        [class.mayus]="c.mayusculas" />
+    }
+    @if (c.ayuda) { <mat-hint>{{ c.ayuda }}</mat-hint> }
+    @if (c.longMax && c.contador !== false && !c.opciones) {
+      <mat-hint align="end">{{ ctl(grupo, c).value?.length ?? 0 }}/{{ c.longMax }}</mat-hint>
+    }
+    <mat-error>{{ mensajeError(ctl(grupo, c), c) }}</mat-error>
+  </mat-form-field>
+</ng-template>
