@@ -15,6 +15,7 @@ export interface VentaPeticion {
   claveIdempotencia: string;
   idServicio: number;
   idProducto: number;
+  codigo2fa: string;
   telefono?: string;
   referencia?: string;
   montoPago?: number;

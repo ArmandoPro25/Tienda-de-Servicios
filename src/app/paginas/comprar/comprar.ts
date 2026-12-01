@@ -1,7 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,7 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ProductoCatalogo } from '../../servicios/catalogo-api';
+import { CatalogoApi, ProductoCatalogo } from '../../servicios/catalogo-api';
 import { CuentaResumen, VentaApi, VentaRespuesta } from '../../servicios/venta-api';
 
 type Fase = 'formulario' | 'confirmar' | 'resultado';
@@ -40,10 +41,15 @@ interface Resultado {
   ],
   templateUrl: './comprar.html',
   styleUrl: './comprar.css',
+  host: {
+    '(document:keydown.escape)': 'cerrarModales()',
+  },
 })
 export class Comprar implements OnInit {
   private fb = inject(FormBuilder);
   private api = inject(VentaApi);
+  private catalogoApi = inject(CatalogoApi);
+  private destroyRef = inject(DestroyRef);
   private router = inject(Router);
 
   producto: ProductoCatalogo | undefined = history.state?.producto;
@@ -53,6 +59,11 @@ export class Comprar implements OnInit {
   cuentas = signal<CuentaResumen[]>([]);
   resultado = signal<Resultado | null>(null);
   errorCuentas = signal('');
+  imagenReferencia = signal<string | null>(null);
+  logoServicio = signal<string | null>(null);
+  imagenAmpliada = signal(false);
+  mostrarModal2fa = signal(false);
+  error2fa = signal('');
 
   // Se reutiliza ante errores de comunicación para que el backend no cobre dos veces
   private clave = this.nuevaClave();
@@ -62,6 +73,10 @@ export class Comprar implements OnInit {
     telefono: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
     referencia: ['', [Validators.required, Validators.maxLength(40)]],
     monto: [0, [Validators.required, Validators.min(0.01)]],
+  });
+
+  formCodigo = this.fb.nonNullable.group({
+    codigo: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
   cuentaElegida = computed(() => this.cuentas().find((c) => c.numeroCuenta === this.form.controls.numeroCuenta.value));
@@ -86,6 +101,44 @@ export class Comprar implements OnInit {
       },
       error: () => this.errorCuentas.set('No se pudieron cargar tus cuentas.'),
     });
+
+    this.catalogoApi
+      .imagenReferencia(this.producto.idServicio, this.producto.imagenReferenciaUrl)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((url) => this.imagenReferencia.set(url));
+
+    this.catalogoApi
+      .logoServicio(this.producto.idServicio, this.producto.logoUrl)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((url) => this.logoServicio.set(url));
+  }
+
+  abrirImagen() {
+    if (this.imagenReferencia()) {
+      this.imagenAmpliada.set(true);
+    }
+  }
+
+  cerrarImagen() {
+    this.imagenAmpliada.set(false);
+  }
+
+  abrirModal2fa() {
+    this.error2fa.set('');
+    this.formCodigo.reset();
+    this.mostrarModal2fa.set(true);
+  }
+
+  cerrarModal2fa() {
+    if (this.cargando()) return;
+    this.mostrarModal2fa.set(false);
+    this.error2fa.set('');
+    this.formCodigo.reset();
+  }
+
+  cerrarModales() {
+    this.cerrarImagen();
+    this.cerrarModal2fa();
   }
 
   monto(): number {
@@ -111,9 +164,14 @@ export class Comprar implements OnInit {
   }
 
   pagar() {
-    if (!this.producto) return;
+    if (!this.producto || this.formCodigo.invalid || this.cargando()) {
+      this.formCodigo.markAllAsTouched();
+      return;
+    }
     const v = this.form.getRawValue();
+    const codigo2fa = this.formCodigo.controls.codigo.value.trim();
     this.cargando.set(true);
+    this.error2fa.set('');
 
     this.api
       .comprar({
@@ -121,6 +179,7 @@ export class Comprar implements OnInit {
         claveIdempotencia: this.clave,
         idServicio: this.producto.idServicio,
         idProducto: this.producto.idProducto,
+        codigo2fa,
         ...(this.producto.requiereReferencia
           ? { referencia: v.referencia, montoPago: Number(v.monto) }
           : { telefono: v.telefono }),
@@ -128,11 +187,20 @@ export class Comprar implements OnInit {
       .subscribe({
         next: (venta) => {
           this.cargando.set(false);
+          this.mostrarModal2fa.set(false);
+          this.formCodigo.reset();
           this.resultado.set(this.interpretar(venta));
           this.fase.set('resultado');
         },
         error: (e) => {
           this.cargando.set(false);
+          if (this.esErrorDeCodigo2fa(e)) {
+            this.error2fa.set(e?.error?.mensaje ?? 'El código de verificación es incorrecto.');
+            this.formCodigo.reset();
+            return;
+          }
+          this.mostrarModal2fa.set(false);
+          this.formCodigo.reset();
           this.resultado.set(this.interpretarError(e));
           this.fase.set('resultado');
         },
@@ -142,7 +210,13 @@ export class Comprar implements OnInit {
   /** Reintento tras error de comunicación: misma clave de idempotencia. */
   reintentar() {
     this.fase.set('confirmar');
-    this.pagar();
+    this.abrirModal2fa();
+  }
+
+  private esErrorDeCodigo2fa(e: any): boolean {
+    const status: number = e?.status ?? 0;
+    if (status === 403 || status === 423) return true;
+    return status === 400 && !!e?.error?.errores?.codigo2fa;
   }
 
   /** Tras un rechazo definitivo se permite un nuevo intento con otra clave. */

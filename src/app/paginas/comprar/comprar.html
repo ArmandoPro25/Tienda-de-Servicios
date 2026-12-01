@@ -27,7 +27,13 @@
       <!-- Resumen del producto -->
       <aside class="tarjeta-producto">
         <div class="rp-cab">
-          <div class="avatar" [class]="'tono-' + (producto.servicio.charCodeAt(0) % 6)">{{ producto.servicio.charAt(0) }}</div>
+          @if (logoServicio(); as logoUrl) {
+            <div class="avatar avatar-logo">
+              <img [src]="logoUrl" [alt]="'Logo de ' + producto.servicio" />
+            </div>
+          } @else {
+            <div class="avatar" [class]="'tono-' + (producto.servicio.charCodeAt(0) % 6)">{{ producto.servicio.charAt(0) }}</div>
+          }
           <div class="rp-titulos">
             <h2>{{ producto.servicio }}</h2>
             <p>{{ producto.producto }}</p>
@@ -35,6 +41,16 @@
         </div>
         @if (fase() !== 'resultado' && producto.descripcion) {
           <p class="descripcion-producto">{{ producto.descripcion }}</p>
+        }
+        @if (fase() !== 'resultado' && imagenReferencia(); as imgUrl) {
+          <button
+            type="button"
+            class="rp-referencia"
+            (click)="abrirImagen()"
+            [attr.aria-label]="'Ver imagen de referencia de ' + producto.servicio">
+            <img [src]="imgUrl" [alt]="'Referencia de ' + producto.servicio" />
+            <span>Guía de referencia · Ampliar</span>
+          </button>
         }
         <div class="rp-precio">
           @if (producto.requiereReferencia) {
@@ -119,7 +135,7 @@
               </dl>
               <div class="acciones">
                 <button mat-button class="btn-texto" type="button" (click)="editar()" [disabled]="cargando()">Editar</button>
-                <button mat-flat-button class="btn-primario" type="button" (click)="pagar()" [disabled]="cargando()">
+                <button mat-flat-button class="btn-primario" type="button" (click)="abrirModal2fa()" [disabled]="cargando()">
                   Confirmar y pagar
                 </button>
               </div>
@@ -178,4 +194,81 @@
       </mat-card>
     </div>
   </main>
+
+  @if (imagenAmpliada() && imagenReferencia(); as imgUrl) {
+    <div
+      class="visor-fondo"
+      (click)="cerrarImagen()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Imagen de referencia de ' + producto.servicio">
+      <div class="visor-contenido" (click)="$event.stopPropagation()">
+        <div class="visor-cab">
+          <h3>{{ producto.servicio }}</h3>
+          <button mat-button type="button" class="visor-cerrar" (click)="cerrarImagen()" aria-label="Cerrar imagen">
+            Cerrar
+          </button>
+        </div>
+        <div class="visor-marco">
+          <img [src]="imgUrl" [alt]="'Imagen de referencia de ' + producto.servicio" />
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (mostrarModal2fa()) {
+    <div
+      class="visor-fondo"
+      (click)="cerrarModal2fa()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-2fa">
+      <div class="modal-2fa" (click)="$event.stopPropagation()">
+        <div class="modal-2fa-cab">
+          <span class="modal-2fa-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+          </span>
+          <div>
+            <h3 id="titulo-modal-2fa">Verificación en dos pasos</h3>
+            <p>Ingresa el código de 6 dígitos de tu app autenticadora para autorizar el pago por <strong>{{ monto() | currency: 'MXN' }}</strong>.</p>
+          </div>
+        </div>
+
+        <form [formGroup]="formCodigo" (ngSubmit)="pagar()" class="modal-2fa-form">
+          <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+            <mat-label>Código de 6 dígitos</mat-label>
+            <svg matPrefix class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z" /><path d="m9 12 2 2 4-4" /></svg>
+            <input
+              matInput
+              class="codigo-2fa"
+              formControlName="codigo"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              autofocus />
+            @if (formCodigo.controls.codigo.touched && formCodigo.controls.codigo.invalid) {
+              <mat-error>Escribe los 6 dígitos del autenticador</mat-error>
+            }
+          </mat-form-field>
+
+          @if (error2fa()) {
+            <p class="error" role="alert">{{ error2fa() }}</p>
+          }
+
+          <div class="modal-2fa-acciones">
+            <button mat-button class="btn-texto" type="button" (click)="cerrarModal2fa()" [disabled]="cargando()">
+              Cancelar
+            </button>
+            <button
+              mat-flat-button
+              class="btn-primario"
+              type="submit"
+              [disabled]="formCodigo.invalid || cargando()">
+              {{ cargando() ? 'Procesando...' : 'Pagar' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
 }

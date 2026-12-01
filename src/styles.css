@@ -29,9 +29,90 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 .aviso-tienda {
   --mat-snack-bar-container-color: #1e1b4b;
   --mat-snack-bar-supporting-text-color: #ffffff;
   --mat-snack-bar-button-color: #5eead4;
   --mat-snack-bar-container-shape: 14px;
 }
+
+.visor-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+}
+.visor-contenido {
+  display: flex;
+  flex-direction: column;
+  max-width: min(720px, 100%);
+  max-height: 90dvh;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 28px 60px -20px rgba(15, 23, 42, 0.55);
+  overflow: hidden;
+}
+.visor-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e8ecf4;
+}
+.visor-cab h3 { margin: 0; font-size: 1rem; font-weight: 700; color: #0f172a; }
+.visor-cerrar { border-radius: 10px; color: #475569; font-weight: 600; }
+.visor-marco { display: grid; place-items: center; padding: 16px; background: #f8fafc; overflow: auto; }
+.visor-marco img { display: block; max-width: 100%; max-height: calc(90dvh - 100px); object-fit: contain; border-radius: 10px; }
+
+.modal-2fa {
+  width: min(440px, 100%);
+  padding: 24px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid #e8ecf4;
+  box-shadow: 0 28px 60px -20px rgba(15, 23, 42, 0.55);
+}
+.modal-2fa-cab {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.modal-2fa-icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #eef2ff;
+  color: #4f46e5;
+}
+.modal-2fa-icono svg { width: 24px; height: 24px; }
+.modal-2fa-cab h3 { margin: 0 0 4px; font-size: 1.15rem; font-weight: 700; color: #0f172a; }
+.modal-2fa-cab p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #475569; }
+.modal-2fa-form { display: flex; flex-direction: column; gap: 14px; }
+.codigo-2fa {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+.modal-2fa-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+.modal-2fa-acciones .btn-primario { width: auto; min-width: 130px; height: 46px; padding: 0 24px; }

@@ -98,7 +98,13 @@
     @for (p of productos(); track p.id; let i = $index) {
       <mat-card class="producto" [class.agotado]="!p.disponible">
         <div class="producto-cab">
-          <div class="avatar" [class]="'tono-' + (i % 6)">{{ p.servicio.charAt(0) }}</div>
+          @if (logos()[p.idServicio]; as logoUrl) {
+            <div class="avatar avatar-logo">
+              <img [src]="logoUrl" [alt]="'Logo de ' + p.servicio" loading="lazy" />
+            </div>
+          } @else {
+            <div class="avatar" [class]="'tono-' + (i % 6)">{{ p.servicio.charAt(0) }}</div>
+          }
           <div class="producto-titulos">
             <h3 class="servicio">{{ p.servicio }}</h3>
             <p class="nombre">{{ p.producto }}</p>
@@ -113,6 +119,17 @@
             <span class="estado no"><i></i>No disponible</span>
           }
         </div>
+
+        @if (imagenes()[p.idServicio]; as imgUrl) {
+          <button
+            type="button"
+            class="referencia-media"
+            (click)="verImagen(p)"
+            [attr.aria-label]="'Ver imagen de referencia de ' + p.servicio">
+            <img [src]="imgUrl" [alt]="'Referencia de ' + p.servicio" loading="lazy" />
+            <span class="referencia-etiqueta">Referencia · Ampliar</span>
+          </button>
+        }
 
         @if (p.descripcion) { <p class="descripcion">{{ p.descripcion }}</p> }
 
@@ -146,3 +163,24 @@
     (page)="cambiarPagina($event)"
     aria-label="Páginas del catálogo" />
 </main>
+
+@if (imagenAmpliada(); as img) {
+  <div
+    class="visor-fondo"
+    (click)="cerrarImagen()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Imagen de referencia de ' + img.servicio">
+    <div class="visor-contenido" (click)="$event.stopPropagation()">
+      <div class="visor-cab">
+        <h3>{{ img.servicio }}</h3>
+        <button mat-button type="button" class="visor-cerrar" (click)="cerrarImagen()" aria-label="Cerrar imagen">
+          Cerrar
+        </button>
+      </div>
+      <div class="visor-marco">
+        <img [src]="img.url" [alt]="'Imagen de referencia de ' + img.servicio" />
+      </div>
+    </div>
+  </div>
+}

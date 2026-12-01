@@ -134,12 +134,14 @@ h2 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.0
 }
 .seccion::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
 
-.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2px 16px; }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
 .campo {
   width: 100%;
+  min-width: 0;
   --mat-form-field-outlined-container-shape: 14px;
   --mdc-outlined-text-field-container-shape: 14px;
 }
+.btn-ojo { color: #64748b; }
 .mayus { text-transform: uppercase; }
 
 /* ---------- Botones ---------- */

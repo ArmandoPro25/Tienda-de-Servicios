@@ -32,6 +32,9 @@ import { Notificaciones } from '../../servicios/notificaciones';
   ],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.css',
+  host: {
+    '(document:keydown.escape)': 'cerrarImagen()',
+  },
 })
 export class Catalogo implements OnInit {
   private api = inject(CatalogoApi);
@@ -42,6 +45,9 @@ export class Catalogo implements OnInit {
   noLeidas = this.notifs.noLeidas;
 
   productos = signal<ProductoCatalogo[]>([]);
+  imagenes = signal<Record<number, string | null>>({});
+  logos = signal<Record<number, string | null>>({});
+  imagenAmpliada = signal<{ servicio: string; url: string } | null>(null);
   categorias = signal<Categoria[]>([]);
   total = signal(0);
   pagina = signal(0);
@@ -78,6 +84,17 @@ export class Catalogo implements OnInit {
     this.router.navigate(['/comprar'], { state: { producto } });
   }
 
+  verImagen(producto: ProductoCatalogo) {
+    const url = this.imagenes()[producto.idServicio];
+    if (url) {
+      this.imagenAmpliada.set({ servicio: producto.servicio, url });
+    }
+  }
+
+  cerrarImagen() {
+    this.imagenAmpliada.set(null);
+  }
+
   historial() {
     this.router.navigate(['/historial']);
   }
@@ -110,6 +127,7 @@ export class Catalogo implements OnInit {
           this.productos.set(r.productos);
           this.total.set(r.totalElementos);
           this.cargando.set(false);
+          this.cargarImagenes(r.productos);
         },
         error: (e) => {
           this.cargando.set(false);
@@ -130,5 +148,40 @@ export class Catalogo implements OnInit {
 
   notificaciones() {
     this.router.navigate(['/notificaciones']);
+  }
+
+  private cargarImagenes(productos: ProductoCatalogo[]) {
+    const imagenesActuales = this.imagenes();
+    const logosActuales = this.logos();
+    const refsPendientes = new Map<number, string | null | undefined>();
+    const logosPendientes = new Map<number, string | null | undefined>();
+
+    for (const p of productos) {
+      if (!p.idServicio) continue;
+      if (!(p.idServicio in imagenesActuales) && !refsPendientes.has(p.idServicio)) {
+        refsPendientes.set(p.idServicio, p.imagenReferenciaUrl);
+      }
+      if (!(p.idServicio in logosActuales) && !logosPendientes.has(p.idServicio)) {
+        logosPendientes.set(p.idServicio, p.logoUrl);
+      }
+    }
+
+    for (const [idServicio, ruta] of logosPendientes) {
+      this.api
+        .logoServicio(idServicio, ruta)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((url) => {
+          this.logos.update((mapa) => ({ ...mapa, [idServicio]: url }));
+        });
+    }
+
+    for (const [idServicio, ruta] of refsPendientes) {
+      this.api
+        .imagenReferencia(idServicio, ruta)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((url) => {
+          this.imagenes.update((mapa) => ({ ...mapa, [idServicio]: url }));
+        });
+    }
   }
 }

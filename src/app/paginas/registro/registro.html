@@ -118,17 +118,32 @@
 </main>
 
 <ng-template #campo let-grupo="grupo" let-c="c">
-  <mat-form-field appearance="outline" class="campo">
+  <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
     <mat-label>{{ c.etiqueta }}</mat-label>
     @if (c.opciones) {
       <mat-select [formControl]="ctl(grupo, c)">
         @for (o of c.opciones; track o) { <mat-option [value]="o">{{ o }}</mat-option> }
       </mat-select>
     } @else {
-      <input matInput [type]="c.tipo ?? 'text'" [formControl]="ctl(grupo, c)"
+      <input matInput [type]="tipoInput(c)" [formControl]="ctl(grupo, c)"
         [attr.autocomplete]="c.autocomplete" [attr.inputmode]="c.inputmode"
         [attr.maxlength]="c.longMax" [attr.min]="c.atributoMin" [attr.max]="c.atributoMax"
-        [class.mayus]="c.mayusculas" />
+        [class.mayus]="c.mayusculas"
+        (beforeinput)="enBeforeInput($event, c)"
+        (input)="enInput($event, grupo, c)"
+        (compositionend)="enCompositionEnd($event, grupo, c)"
+        (blur)="enBlur($event, grupo, c)" />
+    }
+    @if (c.tipo === 'password') {
+      <button
+        mat-icon-button
+        matIconSuffix
+        type="button"
+        class="btn-ojo"
+        (click)="alternarPassword(c.nombre)"
+        [attr.aria-label]="verPassword()[c.nombre] ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+        <mat-icon>{{ verPassword()[c.nombre] ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
     }
     @if (c.ayuda) { <mat-hint>{{ c.ayuda }}</mat-hint> }
     @if (c.longMax && c.contador !== false && !c.opciones) {
