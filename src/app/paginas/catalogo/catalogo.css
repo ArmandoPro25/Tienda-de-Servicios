@@ -249,3 +249,29 @@
 @media (max-width: 380px) {
   .titulo { display: none; }
 }
+
+.campana-icono { position: relative; display: inline-flex; margin-right: 8px; }
+.campana-icono svg { margin: 0; }
+.globo {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  box-shadow: 0 0 0 2px #fff;
+}
+@media (max-width: 720px) {
+  .campana-icono { margin-right: 0; }
+}

@@ -1,0 +1,69 @@
+<mat-toolbar class="barra">
+  <button mat-icon-button class="atras" type="button" (click)="volver()" aria-label="Volver al catálogo">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="titulo">Notificaciones</span>
+  <span class="espacio"></span>
+  <button mat-icon-button class="atras" type="button" (click)="actualizar()" aria-label="Actualizar notificaciones">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</mat-toolbar>
+
+<main class="pagina">
+  <header class="encabezado">
+    <h1>Notificaciones</h1>
+    <p>El estado de tus compras, actualizado automáticamente.</p>
+  </header>
+
+  @if (servicio.pendientes() > 0) {
+    <div class="banner" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+      <p>
+        Tienes {{ servicio.pendientes() }}
+        {{ servicio.pendientes() === 1 ? 'compra en proceso' : 'compras en proceso' }}.
+        Te avisaremos cuando el proveedor responda.
+      </p>
+    </div>
+  }
+
+  @if (servicio.lista().length === 0) {
+    <div class="vacio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
+      <h3>Sin notificaciones</h3>
+      <p>Cuando hagas una compra, aquí verás si está en proceso, confirmada o rechazada.</p>
+    </div>
+  }
+
+  <ul class="lista">
+    @for (n of servicio.lista(); track n.transaccionId) {
+      <li class="aviso" [class]="'tipo-' + n.tipo.toLowerCase()" [class.nueva]="esNueva(n)">
+        <span class="icono-aviso">
+          <mat-icon>
+            @switch (n.tipo) {
+              @case ('EXITOSA') { check_circle }
+              @case ('RECHAZADA') { cancel }
+              @default { schedule }
+            }
+          </mat-icon>
+        </span>
+        <div class="cuerpo">
+          <div class="fila-titulo">
+            <h3>{{ n.titulo }}</h3>
+            @if (esNueva(n)) { <span class="etiqueta-nueva">Nueva</span> }
+          </div>
+          <p class="mensaje">{{ n.mensaje }}</p>
+          <p class="meta">
+            <span>{{ n.servicio }} {{ n.producto }}</span>
+            <span class="punto">·</span>
+            <strong>{{ n.monto | currency: 'MXN' }}</strong>
+            <span class="punto">·</span>
+            <span>{{ n.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </p>
+          @if (n.tipo === 'EXITOSA') {
+            <button mat-button class="enlace" type="button" (click)="historial()">Ver en mis compras</button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</main>

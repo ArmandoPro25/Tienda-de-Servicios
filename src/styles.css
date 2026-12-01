@@ -28,3 +28,10 @@ body {
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
 }
+
+.aviso-tienda {
+  --mat-snack-bar-container-color: #1e1b4b;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #5eead4;
+  --mat-snack-bar-container-shape: 14px;
+}

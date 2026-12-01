@@ -14,6 +14,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Auth } from '../../servicios/auth';
 import { CatalogoApi, Categoria, ProductoCatalogo } from '../../servicios/catalogo-api';
+import { Notificaciones } from '../../servicios/notificaciones';
 
 @Component({
   selector: 'app-catalogo',
@@ -37,6 +38,8 @@ export class Catalogo implements OnInit {
   private auth = inject(Auth);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private notifs = inject(Notificaciones);
+  noLeidas = this.notifs.noLeidas;
 
   productos = signal<ProductoCatalogo[]>([]);
   categorias = signal<Categoria[]>([]);
@@ -123,5 +126,9 @@ export class Catalogo implements OnInit {
 
   perfil() {
     this.router.navigate(['/perfil']);
+  }
+
+  notificaciones() {
+    this.router.navigate(['/notificaciones']);
   }
 }
