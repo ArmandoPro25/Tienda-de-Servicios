@@ -63,6 +63,16 @@ export class Perfil implements OnInit {
     return numero.replace(/(.{4})/g, '$1 ').trim();
   }
 
+  rangoIngreso(monto: number): string {
+    if (monto < 5000) return 'Menor a $5,000 MXN';
+    if (monto < 10000) return 'De $5,000 a $10,000 MXN';
+    if (monto < 15000) return 'De $10,000 a $15,000 MXN';
+    if (monto < 20000) return 'De $15,000 a $20,000 MXN';
+    if (monto < 25000) return 'De $20,000 a $25,000 MXN';
+    if (monto <= 30000) return 'De $25,000 a $30,000 MXN';
+    return 'Mayor a $30,000 MXN';
+  }
+
   volver() {
     this.router.navigate(['/catalogo']);
   }

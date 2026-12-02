@@ -25,7 +25,6 @@ const RFC = /^[A-ZÑ&]{3,4}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[A-Z0-9]{3}$
 const CORREO = /^(?!.*\.\.)[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 const TELEFONO = /^\d{10}$/;
 const CP = /^\d{5}$/;
-const DINERO = /^\d{1,10}(\.\d{1,2})?$/; // máximo 10 enteros y 2 decimales
 const PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!-/:-@\[-`{-~])[!-~]{8,72}$/;
 
 const MSG_NOMBRE = 'Solo letras, un espacio entre palabras (máx. 3 palabras)';
@@ -61,12 +60,17 @@ const fechaNacimientoValida: ValidatorFn = (c: AbstractControl) => {
 const coincide: ValidatorFn = (c: AbstractControl) =>
   c.parent && c.value !== c.parent.get('password')?.value ? { coincide: true } : null;
 
+export interface OpcionCampo {
+  etiqueta: string;
+  valor: string;
+}
+
 export interface Campo {
   nombre: string;
   etiqueta: string;
   tipo?: 'text' | 'date' | 'password';
   filtro?: TipoFiltro;
-  opciones?: string[];
+  opciones?: (string | OpcionCampo)[];
   opcional?: boolean;
   longMin?: number;
   longMax?: number;
@@ -132,19 +136,43 @@ const DOMICILIO: Campo[] = [
   { nombre: 'codigoPostal', etiqueta: 'Código postal', filtro: 'digitos', patron: CP, msg: 'Debe tener exactamente 5 dígitos', longMin: 5, longMax: 5, inputmode: 'numeric', contador: false },
 ];
 
+const OCUPACIONES: string[] = [
+  'Empleado del sector privado',
+  'Servidor público',
+  'Profesionista independiente',
+  'Comerciante o empresario',
+  'Ingeniero en sistemas y TI',
+  'Médico y profesional de la salud',
+  'Docente y académico',
+  'Contador y finanzas',
+  'Abogado y servicios jurídicos',
+  'Arquitecto y constructor',
+  'Técnico especializado',
+  'Estudiante universitario',
+  'Jubilado o pensionado',
+  'Administrador de empresas',
+  'Consultor de negocios',
+  'Diseñador y comunicólogo',
+  'Otra profesión',
+];
+
+const RANGOS_INGRESO: OpcionCampo[] = [
+  { etiqueta: 'Menor a $5,000 MXN', valor: '2500' },
+  { etiqueta: 'De $5,000 a $10,000 MXN', valor: '7500' },
+  { etiqueta: 'De $10,000 a $15,000 MXN', valor: '12500' },
+  { etiqueta: 'De $15,000 a $20,000 MXN', valor: '17500' },
+  { etiqueta: 'De $20,000 a $25,000 MXN', valor: '22500' },
+  { etiqueta: 'De $25,000 a $30,000 MXN', valor: '27500' },
+  { etiqueta: 'Mayor a $30,000 MXN', valor: '35000' },
+];
+
 const LABORAL: Campo[] = [
-  { nombre: 'ocupacion', etiqueta: 'Ocupación', filtro: 'soloLetras', patron: NOMBRE, msg: MSG_SOLO_LETRAS, longMin: 2, longMax: 80 },
+  { nombre: 'ocupacion', etiqueta: 'Ocupación', opciones: OCUPACIONES },
   { nombre: 'empresa', etiqueta: 'Empresa', filtro: 'textoDireccion', patron: TEXTO, msg: MSG_TEXTO, longMin: 2, longMax: 100 },
   {
     nombre: 'ingresoMensual',
     etiqueta: 'Ingreso mensual (MXN)',
-    filtro: 'dinero',
-    patron: DINERO,
-    msg: 'Máximo 10 enteros y 2 decimales (ej. 15000.50)',
-    longMax: 13,
-    valorMin: 0.01,
-    inputmode: 'decimal',
-    contador: false,
+    opciones: RANGOS_INGRESO,
   },
 ];
 
@@ -241,6 +269,14 @@ export class Registro {
 
   ctl(grupo: Grupo, c: Campo): FormControl<any> {
     return grupo.controls[c.nombre];
+  }
+
+  valorOpcion(opcion: string | OpcionCampo): string {
+    return typeof opcion === 'string' ? opcion : opcion.valor;
+  }
+
+  etiquetaOpcion(opcion: string | OpcionCampo): string {
+    return typeof opcion === 'string' ? opcion : opcion.etiqueta;
   }
 
   tipoInput(c: Campo): string {

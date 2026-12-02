@@ -122,7 +122,9 @@
     <mat-label>{{ c.etiqueta }}</mat-label>
     @if (c.opciones) {
       <mat-select [formControl]="ctl(grupo, c)">
-        @for (o of c.opciones; track o) { <mat-option [value]="o">{{ o }}</mat-option> }
+        @for (o of c.opciones; track valorOpcion(o)) {
+          <mat-option [value]="valorOpcion(o)">{{ etiquetaOpcion(o) }}</mat-option>
+        }
       </mat-select>
     } @else {
       <input matInput [type]="tipoInput(c)" [formControl]="ctl(grupo, c)"

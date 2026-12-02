@@ -58,7 +58,7 @@
         <dl>
           <dt>Ocupación</dt><dd>{{ p.ocupacion }}</dd>
           <dt>Empresa</dt><dd>{{ p.empresa }}</dd>
-          <dt>Ingreso mensual</dt><dd>{{ p.ingresoMensual | currency: 'MXN' }}</dd>
+          <dt>Ingreso mensual</dt><dd>{{ rangoIngreso(p.ingresoMensual) }}</dd>
         </dl>
       </section>
 
